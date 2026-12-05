@@ -1407,6 +1407,8 @@ mod tests {
 away_seats: Arc::new(Mutex::new(HashMap::new())),
 departure_gen: Arc::new(std::sync::atomic::AtomicU64::new(1)),
             server_secret: Arc::new(vec![7u8; 32]),
+            pow_config: crate::pow::PowConfig::disabled(),
+            used_pow_challenges: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 

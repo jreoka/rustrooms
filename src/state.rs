@@ -238,6 +238,7 @@ pub(crate) struct AwayMark {
 }
 
 pub(crate) type AwayMap = Arc<Mutex<HashMap<(String, String), AwayMark>>>;
+pub(crate) type UsedPowMap = Arc<Mutex<HashMap<String, u64>>>;
 
 impl RoomAdmin {
     pub(crate) fn to_persisted(&self) -> PersistedRoomAdmin {
@@ -315,6 +316,8 @@ pub(crate) struct AppState {
     // Signs creator keys and resume tokens. Derived from KEY in distributed
     // mode (or RUSTROOMS_SERVER_SECRET) so credentials verify cluster-wide.
     pub(crate) server_secret: Arc<Vec<u8>>,
+    pub(crate) pow_config: crate::pow::PowConfig,
+    pub(crate) used_pow_challenges: UsedPowMap,
 }
 
 pub(crate) fn normalize_channel_id(value: &str) -> Option<String> {

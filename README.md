@@ -28,6 +28,9 @@ For a production deployment, it is **highly recommended** to set the following e
 
 *   `ROOM_CREATION_PASSWORD`: Set this to a strong password to prevent unauthorized room creation. If this is not set, anyone can create rooms.
 *   `URL`: When set, restricts access to only requests whose `Host` header matches this value. Useful for preventing access via raw IP or alternative domain names. The value is automatically normalized (scheme and path are stripped).
+*   `POW_ENABLED`: Enables the browser Proof-of-Work anti-bot check for creating and joining rooms (`true` by default; set to `false` to disable). Authenticated reconnects (resume tokens / admin keys) and lobby-approved joins bypass PoW automatically.
+*   `POW_DIFFICULTY`: Number of leading zero bits required in the SHA-256 Proof-of-Work challenge (default `17`, max `28`; set to `0` to disable).
+*   `POW_CHALLENGE_TTL_SECS`: Lifetime of issued Proof-of-Work challenges in seconds (default `180`, clamped to `30..=900`).
 
 ### Decentralized P2P Distributed Mode
 

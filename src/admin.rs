@@ -647,6 +647,8 @@ mod tests {
             away_seats: std::sync::Arc::new(tokio::sync::Mutex::new(std::collections::HashMap::new())),
             departure_gen: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(1)),
             server_secret: std::sync::Arc::new(vec![7u8; 32]),
+            pow_config: crate::pow::PowConfig::disabled(),
+            used_pow_challenges: std::sync::Arc::new(tokio::sync::Mutex::new(std::collections::HashMap::new())),
         };
 
         let room_id = "test-room";

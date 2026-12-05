@@ -164,7 +164,7 @@
 
                 <div id="passwordInputContainer" class="absolute w-full max-w-xs transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-none flex gap-2">
                      <input type="password" id="roomPasswordInput" placeholder="Password required" class="flex-1 rounded-xl px-4 py-3 text-white bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] focus:border-[var(--accent)] outline-none transition-all" onkeypress="if(event.key==='Enter') submitPassword()">
-                     <button onclick="submitPassword()" class="btn-primary px-5 py-3 rounded-xl font-medium transition-all flex items-center justify-center">
+                     <button id="btnSubmitRoomPassword" onclick="submitPassword()" class="btn-primary px-5 py-3 rounded-xl font-medium transition-all flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                      </button>
                 </div>
@@ -273,7 +273,7 @@
 
                         <div class="flex-1">
                             <label class="label-text block mb-2">Nickname</label>
-                            <input type="text" id="nicknameInput" placeholder="Enter your name" class="w-full rounded-lg px-4 py-2.5 text-white transition-all" style="font-size: 0.875rem;" maxlength="32">
+                            <input type="text" id="nicknameInput" placeholder="Enter your name" class="w-full rounded-lg px-4 py-2.5 text-white transition-all" style="font-size: 0.875rem;" maxlength="32" onkeydown="if(event.key==='Enter'){const b=document.getElementById('btnJoin');if(b&&!b.disabled)b.click();}">
                         </div>
                     </div>
 

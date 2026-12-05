@@ -46,7 +46,7 @@ pub(crate) async fn manifest_json() -> impl IntoResponse {
 
 pub(crate) async fn service_worker_js() -> impl IntoResponse {
     let sw = r##"
-const CACHE_NAME = 'rustrooms-m5-v3';
+const CACHE_NAME = 'rustrooms-m5-v4';
 const ASSETS = [
     '/icon.svg',
     '/rnnoise.js',
@@ -206,6 +206,7 @@ pub(crate) async fn app_js() -> impl IntoResponse {
         let turn_credential =
             serde_json::to_string(&turn_credential).unwrap_or_else(|_| "\"\"".to_string());
         concat!(
+            include_str!("assets/client/pow.js"),
             include_str!("assets/client/gifenc.js"),
             include_str!("assets/client/gif_resize.js"),
             include_str!("assets/client/core.js"),

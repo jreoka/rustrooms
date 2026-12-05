@@ -57,6 +57,9 @@
         let screenStream;
         let peers = {};
         let lastJoinWasResumed = false;
+        let pendingJoinPow = null;
+        let powRetryCount = 0;
+        let isJoiningRoom = false;
         let peerCamStatus = {};
         let peerScreenStatus = {};
         let peerScreenHasAudio = {};
@@ -75,7 +78,7 @@
         let userAvatar = null;
         let userAvatarIsGif = false;
         if (!sessionStorage.getItem('rustrooms_tab_session_id')) {
-            sessionStorage.setItem('rustrooms_tab_session_id', crypto.randomUUID());
+            sessionStorage.setItem('rustrooms_tab_session_id', generateUuid());
         }
         let userAvatarStaticFrame = null;
         let globalRoomList = {};
@@ -114,7 +117,7 @@
 
         let persistentUserId = localStorage.getItem('rustrooms_user_id');
         if (!persistentUserId) {
-            persistentUserId = crypto.randomUUID();
+            persistentUserId = generateUuid();
             localStorage.setItem('rustrooms_user_id', persistentUserId);
         }
 
@@ -127,7 +130,7 @@
         let desktopSlowRetryCount = 0;
         let desktopSlowRetryTimer = null;
 
-        const tabId = crypto.randomUUID();
+        const tabId = generateUuid();
         let tabHeartbeatInterval = null;
         let activeTabSessionKey = null;
         let isUnloading = false;
@@ -1285,9 +1288,14 @@
                     console.warn("Permission request failed", e);
                 }
 
+                if (roomId && typeof prewarmJoinPow === 'function') {
+                    prewarmJoinPow(roomId);
+                }
                 await populateDeviceList();
                 await detectCameras();
-                navigator.mediaDevices.ondevicechange = populateDeviceList;
+                if (navigator.mediaDevices) {
+                    navigator.mediaDevices.ondevicechange = populateDeviceList;
+                }
                 // The grant itself is the moment labels unlock; also keep
                 // converging via the ticker while any row is a fallback.
                 try {
@@ -3097,10 +3105,13 @@
         }
 
         async function joinRoom() {
-
+            if (isJoiningRoom) return;
+            isJoiningRoom = true;
             hasLeftRoom = false;
 
             if (isAnotherTabActive()) {
+                hasLeftRoom = true;
+                isJoiningRoom = false;
                 document.getElementById('alertTitle').innerText = 'Already In Call';
                 document.getElementById('alertMessage').innerText = 'You already have an active call open in another tab for this room. Please close it first.';
 
@@ -3136,7 +3147,40 @@
                 return;
             }
 
-            proceedJoinRoom();
+            const btnJoin = document.getElementById('btnJoin');
+            const origJoinHtml = btnJoin ? btnJoin.innerHTML : 'Join Room';
+            const hasAuthCredential = !!(getStoredResumeToken() || getStoredAdminKey());
+
+            if (roomId && !hasAuthCredential && typeof consumeJoinPow === 'function') {
+                if (btnJoin) {
+                    btnJoin.disabled = true;
+                    btnJoin.innerHTML = '<span class="inline-flex items-center justify-center gap-2"><svg class="spinner" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Verifying browser...</span>';
+                }
+                try {
+                    const pow = await consumeJoinPow(roomId);
+                    pendingJoinPow = pow && pow.enabled ? pow : null;
+                } catch (err) {
+                    console.error('Join PoW failed:', err);
+                    hasLeftRoom = true;
+                    isJoiningRoom = false;
+                    if (btnJoin) {
+                        btnJoin.disabled = false;
+                        btnJoin.innerHTML = origJoinHtml;
+                    }
+                    showCustomAlert('Verification Failed', 'Could not complete anti-bot verification. Please try again.');
+                    return;
+                }
+            }
+
+            try {
+                await proceedJoinRoom();
+            } finally {
+                isJoiningRoom = false;
+                if (btnJoin) {
+                    btnJoin.disabled = false;
+                    btnJoin.innerHTML = origJoinHtml;
+                }
+            }
         }
 
         async function proceedJoinRoom() {
@@ -3721,6 +3765,10 @@
         function hideKnockWaiting() {
             const el = document.getElementById('knockWaiting');
             if (el) el.style.display = 'none';
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            if (sidebarToggle && !hasLeftRoom) {
+                sidebarToggle.classList.remove('hidden');
+            }
         }
         function backToSetupFromKnock() {
             hideKnockWaiting();

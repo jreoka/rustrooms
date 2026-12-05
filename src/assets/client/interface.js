@@ -1718,15 +1718,28 @@
             sendAdminAction('move', uid, { channelId: destChannel });
         }
 
+        let isCreatingRoom = false;
+
         async function createRoom() {
+            if (isCreatingRoom) return;
+            isCreatingRoom = true;
+            const btn = document.getElementById('btnStartRoom');
+            const origHtml = btn ? btn.innerHTML : 'Start Room';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="inline-flex items-center justify-center gap-2"><svg class="spinner" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Verifying...</span>';
+            }
             try {
-                const res = await fetch('/new');
+                const pow = await fetchAndSolvePow('create');
+                const headers = pow && pow.enabled
+                    ? { 'X-PoW-Challenge': pow.challenge, 'X-PoW-Nonce': pow.nonce }
+                    : {};
+                const res = await fetch('/new', { headers });
                 if (res.status === 401) {
-                    const btn = document.getElementById('btnStartRoom');
                     const pw = document.getElementById('passwordInputContainer');
                     const input = document.getElementById('roomPasswordInput');
 
-                    btn.classList.add('opacity-0', 'pointer-events-none', 'scale-90');
+                    if (btn) btn.classList.add('opacity-0', 'pointer-events-none', 'scale-90');
                     pw.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
                     pw.classList.add('translate-y-0');
 
@@ -1736,47 +1749,80 @@
                     if (res.redirected && res.url) {
                         window.location.href = res.url;
                     } else {
-                        window.location.href = `/${crypto.randomUUID()}`;
+                        window.location.href = `/${generateUuid()}`;
                     }
+                    return;
+                } else if (res.status === 403) {
+                    showCustomAlert("Verification Failed", "Anti-bot verification failed or expired. Please try again.");
                 } else {
                     showCustomAlert("Error", "Error creating room");
                 }
             } catch (e) {
                 console.error(e);
                 showCustomAlert("Error", "Error creating room");
+            } finally {
+                isCreatingRoom = false;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
             }
         }
 
         async function submitPassword() {
+            if (isCreatingRoom) return;
             const input = document.getElementById('roomPasswordInput');
+            const submitBtn = document.getElementById('btnSubmitRoomPassword');
             const password = input.value;
             if (!password) return;
 
+            isCreatingRoom = true;
+            const origSubmitHtml = submitBtn ? submitBtn.innerHTML : '';
+            input.disabled = true;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<svg class="spinner" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+            }
+
             try {
                 sessionStorage.setItem('rustrooms_room_password', password);
-
-                const res = await fetch('/new?password=' + encodeURIComponent(password));
-                 if (res.ok) {
-                     sessionStorage.setItem('rustrooms_welcomed', 'true');
-                     if (res.redirected && res.url) {
-                         window.location.href = res.url;
-                     } else {
-                         window.location.href = `/${crypto.randomUUID()}`;
-                     }
-                 } else if (res.status === 401) {
-                     sessionStorage.removeItem('rustrooms_room_password');
-                     input.classList.add('ring-2', 'ring-red-500', 'border-red-500', 'shake-x');
-                     setTimeout(() => input.classList.remove('ring-2', 'ring-red-500', 'border-red-500', 'shake-x'), 550);
-                     input.value = '';
-                     input.placeholder = "Incorrect Password";
-                 } else {
-                     sessionStorage.removeItem('rustrooms_room_password');
-                     showCustomAlert("Error", "Error creating room");
-                 }
+                const pow = await fetchAndSolvePow('create');
+                const headers = pow && pow.enabled
+                    ? { 'X-PoW-Challenge': pow.challenge, 'X-PoW-Nonce': pow.nonce }
+                    : {};
+                const res = await fetch('/new?password=' + encodeURIComponent(password), { headers });
+                if (res.ok) {
+                    sessionStorage.setItem('rustrooms_welcomed', 'true');
+                    if (res.redirected && res.url) {
+                        window.location.href = res.url;
+                    } else {
+                        window.location.href = `/${generateUuid()}`;
+                    }
+                    return;
+                } else if (res.status === 401) {
+                    sessionStorage.removeItem('rustrooms_room_password');
+                    input.classList.add('ring-2', 'ring-red-500', 'border-red-500', 'shake-x');
+                    setTimeout(() => input.classList.remove('ring-2', 'ring-red-500', 'border-red-500', 'shake-x'), 550);
+                    input.value = '';
+                    input.placeholder = "Incorrect Password";
+                } else if (res.status === 403) {
+                    sessionStorage.removeItem('rustrooms_room_password');
+                    showCustomAlert("Verification Failed", "Anti-bot verification failed or expired. Please try again.");
+                } else {
+                    sessionStorage.removeItem('rustrooms_room_password');
+                    showCustomAlert("Error", "Error creating room");
+                }
             } catch (e) {
                 console.error(e);
                 sessionStorage.removeItem('rustrooms_room_password');
                 showCustomAlert("Error", "Error creating room");
+            } finally {
+                isCreatingRoom = false;
+                input.disabled = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origSubmitHtml;
+                }
             }
         }
 

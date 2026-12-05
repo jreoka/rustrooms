@@ -2491,6 +2491,8 @@ mod tests {
             away_seats: Arc::new(Mutex::new(HashMap::new())),
             departure_gen: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             server_secret: Arc::new(derive_server_secret(&config.cluster_key)),
+            pow_config: crate::pow::PowConfig::disabled(),
+            used_pow_challenges: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 

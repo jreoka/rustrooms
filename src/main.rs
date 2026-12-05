@@ -1,6 +1,7 @@
 mod admin;
 mod distributed;
 mod p2p_distributed;
+mod pow;
 mod rooms;
 mod routes;
 mod state;
@@ -39,6 +40,7 @@ async fn main() {
         .ok()
         .map(|p| p.trim().to_string())
         .filter(|s| !s.is_empty());
+    let pow_config = pow::PowConfig::from_env();
     let p2p_config = load_p2p_config_from_env(port);
     let allowed_url = std::env::var("URL")
         .ok()
@@ -62,6 +64,15 @@ async fn main() {
             "URL RESTRICTION: Enabled - only allowing access from {}",
             url
         );
+    }
+
+    if pow_config.is_active() {
+        println!(
+            "ANTI-BOT POW: Enabled (difficulty: {} bits, TTL: {}s)",
+            pow_config.difficulty, pow_config.challenge_ttl_secs
+        );
+    } else {
+        println!("ANTI-BOT POW: Disabled");
     }
 
     let node_id = Uuid::new_v4().to_string();
@@ -162,6 +173,8 @@ async fn main() {
         away_seats: Arc::new(Mutex::new(HashMap::new())),
         departure_gen: Arc::new(std::sync::atomic::AtomicU64::new(1)),
         server_secret,
+        pow_config,
+        used_pow_challenges: Arc::new(Mutex::new(HashMap::new())),
     };
 
     if !restored_room_ids.is_empty() {
@@ -181,6 +194,7 @@ async fn main() {
         .route("/", get(index))
         .route("/new", get(new_room))
         .route("/new/", get(redirect_new_trailing_slash))
+        .route("/api/pow/challenge", get(pow::pow_challenge_handler))
         .route("/cluster-ws", get(cluster_ws_handler))
         .route("/{room_id}", get(index))
         .route("/{room_id}/", get(redirect_room_trailing_slash))

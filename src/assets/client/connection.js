@@ -79,9 +79,12 @@
                                     isMuted: isMuted,
                                     isDeafened: isDeafened,
                                     isMobile: isMobileClient,
-                                    password: roomCreationPassword
+                                    password: roomCreationPassword,
+                                    powChallenge: pendingJoinPow ? pendingJoinPow.challenge : null,
+                                    powNonce: pendingJoinPow ? pendingJoinPow.nonce : null
                                 }
                             }));
+                            pendingJoinPow = null;
                             checkEmpty();
                         }
 
@@ -127,6 +130,7 @@
 
                             switch (msg.type) {
                                 case 'joined':
+                                    powRetryCount = 0;
                                     if (msg.userId) {
                                         persistentUserId = msg.userId;
                                         localStorage.setItem('rustrooms_user_id', persistentUserId);
@@ -207,9 +211,10 @@
                                         updateRoomListUI();
                                     }
                                     break;
-                                case 'error':
-                                    if (msg.data && msg.data.code === 'PASSWORD_REQUIRED') {
-
+                                case 'error': {
+                                    const errCode = msg.data && msg.data.code;
+                                    const errMsg = (msg.data && msg.data.message) || "An error occurred.";
+                                    if (errCode === 'PASSWORD_REQUIRED') {
                                         hasLeftRoom = true;
                                         isReconnecting = false;
                                         if (reconnectStatusTimeout) {
@@ -219,13 +224,19 @@
 
                                         const modal = document.getElementById('passwordModal');
                                         if (modal && !modal.classList.contains('open')) {
-                                            showPasswordModal("Room Creation Password", msg.data.message || "Password required to create this room:", (pass) => {
+                                            showPasswordModal("Room Creation Password", errMsg || "Password required to create this room:", async (pass) => {
                                                 if (pass) {
                                                     roomCreationPassword = pass;
                                                     sessionStorage.setItem('rustrooms_room_password', pass);
                                                     hasLeftRoom = false;
                                                     reconnectionAttempts = 0;
                                                     isReconnecting = false;
+                                                    try {
+                                                        const pow = await fetchAndSolvePow('join', roomId);
+                                                        pendingJoinPow = pow && pow.enabled ? pow : null;
+                                                    } catch (e) {
+                                                        pendingJoinPow = null;
+                                                    }
                                                     connectWs();
                                                 } else {
                                                     hasLeftRoom = true;
@@ -233,17 +244,44 @@
                                                 }
                                             });
                                         }
-                                    } else if (msg.data && msg.data.code === 'BANNED') {
+                                    } else if (errCode === 'POW_REQUIRED') {
+                                        clearJoinPowCache();
+                                        if (!hasLeftRoom && powRetryCount < 2) {
+                                            powRetryCount++;
+                                            isReconnecting = true;
+                                            updateStatus('connecting', 'Verifying browser...');
+                                            fetchAndSolvePow('join', roomId).then((pow) => {
+                                                if (hasLeftRoom) return;
+                                                pendingJoinPow = pow && pow.enabled ? pow : null;
+                                                isReconnecting = false;
+                                                connectWs();
+                                            }).catch((err) => {
+                                                console.error('PoW retry failed:', err);
+                                                hasLeftRoom = true;
+                                                isReconnecting = false;
+                                                updateStatus('disconnected', 'Verification failed');
+                                                showReconnectButtons();
+                                                showCustomAlert("Verification Failed", "Could not complete anti-bot verification. Please try again.");
+                                            });
+                                        } else {
+                                            hasLeftRoom = true;
+                                            isReconnecting = false;
+                                            updateStatus('disconnected', 'Verification failed');
+                                            showReconnectButtons();
+                                            showCustomAlert("Verification Failed", errMsg);
+                                        }
+                                    } else if (errCode === 'BANNED') {
                                         hasLeftRoom = true;
                                         showCustomAlert("Banned", "You are banned from this room.", () => {
                                             window.location.href = "/";
                                         });
-                                    } else if (msg.data && ['NOT_ADMIN', 'CANNOT_DEMOTE_CREATOR', 'CANNOT_BAN', 'MUST_DEMOTE_FIRST', 'KICK_SELF'].includes(msg.data.code)) {
-                                        showModNotice(msg.data.message || "That action isn't allowed.");
+                                    } else if (['NOT_ADMIN', 'CANNOT_DEMOTE_CREATOR', 'CANNOT_BAN', 'MUST_DEMOTE_FIRST', 'KICK_SELF'].includes(errCode)) {
+                                        showModNotice(errMsg || "That action isn't allowed.");
                                     } else {
-                                        showCustomAlert("Error", msg.data.message || "An error occurred.");
+                                        showCustomAlert("Error", errMsg);
                                     }
                                     break;
+                                }
                                 case 'room-list':
                                     try {
                                         globalRoomList = msg.data;
@@ -483,6 +521,14 @@
                                 isReconnecting = false;
                                 return;
                             }
+                            // Code 4002 = superseded by another connection; 4008 = rate limit exceeded
+                            if (event.code === 4002 || event.code === 4008) {
+                                stopHeartbeat();
+                                updateStatus('disconnected', event.code === 4002 ? 'Connected in another tab' : 'Disconnected (rate limited)');
+                                showReconnectButtons();
+                                isReconnecting = false;
+                                return;
+                            }
 
                             stopHeartbeat();
 
@@ -634,6 +680,7 @@
                 isReconnecting = false;
                 reconnectionAttempts = 0;
                 desktopSlowRetryCount = 0;
+                powRetryCount = 0;
                 connectWs();
             }, 300);
         }

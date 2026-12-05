@@ -539,6 +539,20 @@ pub(crate) async fn handle_socket(
                                 .and_then(|v| v.as_str())
                                 .filter(|k| k.len() <= 256)
                                 .map(|k| k.to_string());
+                            let pow_challenge = parsed
+                                .data
+                                .as_ref()
+                                .and_then(|d| d.get("powChallenge"))
+                                .and_then(|v| v.as_str())
+                                .filter(|k| k.len() <= 512)
+                                .map(|k| k.to_string());
+                            let pow_nonce = parsed
+                                .data
+                                .as_ref()
+                                .and_then(|d| d.get("powNonce"))
+                                .and_then(|v| v.as_str())
+                                .filter(|k| k.len() <= 64)
+                                .map(|k| k.to_string());
 
                             if avatar.is_none() {
                                 is_gif = false;
@@ -592,6 +606,59 @@ pub(crate) async fn handle_socket(
                                         provided_password,
                                     )
                                 };
+
+                                // Require anti-bot PoW before checking room-creation password
+                                // unless this connection is already authenticated via a valid
+                                // resume token, room admin key, or lobby approval.
+                                if !pre_approved_knock && state.pow_config.is_active() {
+                                    let has_valid_resume =
+                                        crate::admin::validate_room_resume_token(
+                                            &state,
+                                            &room_id,
+                                            &user_id,
+                                            &channel_id,
+                                            resume_token.as_deref(),
+                                        )
+                                        .await;
+                                    let has_valid_admin_key = if has_valid_resume {
+                                        false
+                                    } else {
+                                        let lock = state.admin_rooms.lock().await;
+                                        lock.get(&room_id)
+                                            .and_then(|a| {
+                                                admin_key.as_deref().zip(a.key_hash.as_deref())
+                                            })
+                                            .map(|(k, h)| {
+                                                crate::admin::verify_key(
+                                                    &state.server_secret,
+                                                    &room_id,
+                                                    k,
+                                                    h,
+                                                )
+                                            })
+                                            .unwrap_or(false)
+                                    };
+                                    if !has_valid_resume
+                                        && !has_valid_admin_key
+                                        && let Err(reason) = crate::pow::verify_and_consume(
+                                            &state,
+                                            "join",
+                                            &room_id,
+                                            pow_challenge.as_deref(),
+                                            pow_nonce.as_deref(),
+                                        )
+                                        .await
+                                    {
+                                        let error_msg = crate::admin::error_text(
+                                            "POW_REQUIRED",
+                                            reason,
+                                        );
+                                        let _ = tx.send(Ok(Message::Text(error_msg.into()))).await;
+                                        tokio::time::sleep(std::time::Duration::from_millis(500))
+                                            .await;
+                                        return;
+                                    }
+                                }
 
                                 if room_needs_password {
                                     let error_msg = serde_json::to_string(&SignalMessage {

@@ -112,6 +112,19 @@ pub(crate) async fn new_room(
     {
         return Err((axum::http::StatusCode::FORBIDDEN, "Forbidden"));
     }
+    let pow_challenge = headers
+        .get("x-pow-challenge")
+        .and_then(|v| v.to_str().ok())
+        .or_else(|| params.get("pow_challenge").map(String::as_str));
+    let pow_nonce = headers
+        .get("x-pow-nonce")
+        .and_then(|v| v.to_str().ok())
+        .or_else(|| params.get("pow_nonce").map(String::as_str));
+    if let Err(reason) =
+        crate::pow::verify_and_consume(&state, "create", "", pow_challenge, pow_nonce).await
+    {
+        return Err((axum::http::StatusCode::FORBIDDEN, reason));
+    }
     if let Some(ref required_pass) = state.room_creation_password {
         match params.get("password") {
             Some(p) if crate::admin::constant_time_eq(p.as_bytes(), required_pass.as_bytes()) => {}
@@ -140,7 +153,17 @@ pub(crate) async fn new_room(
             // or 404 instead of creating a room.
             if matches!(
                 trimmed.to_ascii_lowercase().as_str(),
-                "new" | "cluster-ws" | "assets" | "fonts" | "ws"
+                "new"
+                    | "api"
+                    | "cluster-ws"
+                    | "assets"
+                    | "fonts"
+                    | "ws"
+                    | "manifest.json"
+                    | "service-worker.js"
+                    | "icon.svg"
+                    | "rnnoise.js"
+                    | "rnnoise_processor.js"
             ) {
                 return Err((
                     axum::http::StatusCode::BAD_REQUEST,
@@ -362,6 +385,8 @@ mod tests {
 away_seats: Arc::new(tokio::sync::Mutex::new(HashMap::new())),
 departure_gen: Arc::new(std::sync::atomic::AtomicU64::new(1)),
             server_secret: Arc::new(vec![7u8; 32]),
+            pow_config: crate::pow::PowConfig::disabled(),
+            used_pow_challenges: Arc::new(tokio::sync::Mutex::new(HashMap::new())),
         }
     }
 
@@ -523,5 +548,41 @@ departure_gen: Arc::new(std::sync::atomic::AtomicU64::new(1)),
         assert!(!meta.contains("<script>"));
         assert!(meta.contains("&quot;&gt;&lt;script&gt;"));
         assert!(meta.contains("/room&#39;&quot;&lt;&gt;"));
+    }
+
+    #[tokio::test]
+    async fn new_room_enforces_pow_when_enabled() {
+        let cfg = crate::pow::PowConfig {
+            enabled: true,
+            difficulty: 8,
+            challenge_ttl_secs: 180,
+        };
+        let state = AppState {
+            pow_config: cfg,
+            ..test_state(None)
+        };
+        // Missing PoW fails with 403
+        let err = new_room(State(state.clone()), HeaderMap::new(), Query(HashMap::new()))
+            .await
+            .unwrap_err();
+        assert_eq!(err.0, axum::http::StatusCode::FORBIDDEN);
+
+        // Valid solved PoW via headers succeeds once
+        let (challenge, _) = crate::pow::issue_challenge(&state.server_secret, cfg, "create", "");
+        let nonce = crate::pow::solve_for_test(&challenge, cfg.difficulty);
+        let mut headers = HeaderMap::new();
+        headers.insert("x-pow-challenge", challenge.parse().unwrap());
+        headers.insert("x-pow-nonce", nonce.parse().unwrap());
+        assert!(
+            new_room(State(state.clone()), headers.clone(), Query(HashMap::new()))
+                .await
+                .is_ok()
+        );
+
+        // Replay of the same PoW fails with 403
+        let replay = new_room(State(state), headers, Query(HashMap::new()))
+            .await
+            .unwrap_err();
+        assert_eq!(replay.0, axum::http::StatusCode::FORBIDDEN);
     }
 }
