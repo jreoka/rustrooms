@@ -2497,28 +2497,6 @@ video.active + .avatar-layer { display: none !important; }
 .hero-title {
     letter-spacing: -0.04em !important;
 }
-.welcome-features {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin: 18px 0 0;
-    padding: 0;
-    list-style: none;
-}
-.welcome-features li {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: var(--radius-pill);
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--md-on-surface-variant);
-    background: color-mix(in srgb, var(--md-surface-container-high) 80%, transparent);
-    border: 1px solid var(--md-outline-variant);
-}
-.welcome-features li svg { color: var(--accent-hover); flex-shrink: 0; }
 #btnStartRoom {
     border-radius: 14px !important;
     box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--md-primary) 70%, transparent) !important;
