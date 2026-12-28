@@ -2738,7 +2738,6 @@ textarea:focus {
 .room-item.active {
     border-color: color-mix(in srgb, var(--md-primary) 70%, transparent);
     background: linear-gradient(180deg, color-mix(in srgb, var(--md-primary) 16%, var(--md-surface-container)), color-mix(in srgb, var(--md-primary) 8%, var(--md-surface-container)));
-    box-shadow: inset 3px 0 0 var(--md-primary);
 }
 .user-count {
     border-radius: var(--radius-pill);
