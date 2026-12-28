@@ -2983,3 +2983,54 @@ textarea:focus {
         border-color: var(--danger-hover);
     }
 }
+
+/* Review fixes */
+/* Short or landscape screens: the centered landing content overflowed past the
+   top edge and could not be scrolled to. Let it scroll, keeping it centered
+   while it fits. */
+#welcomeOverlay {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    justify-content: safe center;
+}
+
+/* Very narrow phones: the setup Back button overlapped the "Setup" title. */
+@media (max-width: 359px) {
+    #btnSetupBack span {
+        display: none;
+    }
+    #btnSetupBack {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
+/* Closed dialogs and the closed sidebar are only transparent or moved
+   off-screen, so keyboard Tab still landed on their hidden controls. */
+.modal-overlay {
+    visibility: hidden;
+    transition: opacity 0.2s var(--ease-out), visibility 0s linear 0.2s;
+}
+.modal-overlay.open {
+    visibility: visible;
+    transition: opacity 0.2s var(--ease-out), visibility 0s linear 0s;
+}
+.modal-overlay.closing:not(.open) {
+    visibility: hidden;
+}
+#roomSidebar:not(.open) {
+    visibility: hidden;
+    transition: transform 0.4s var(--ease-out), visibility 0s linear 0.4s;
+}
+#roomSidebar.open {
+    visibility: visible;
+}
+
+/* Short or landscape screens: the invite landing panel clipped its content
+   (overflow hidden, no height limit), so "Join Conversation" could end up
+   below the visible area with no way to scroll to it. */
+#inviteWelcomeOverlay > .glass-panel {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}

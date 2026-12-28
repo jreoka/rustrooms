@@ -40,6 +40,12 @@
         }
 
         async function openSettings() {
+            // The stats panel sits above the settings overlay (z-index 9999 vs
+            // 200), so if it was left open it covered the settings, badly on
+            // phones. Close it when settings opens.
+            if (typeof statsWindowVisible !== 'undefined' && statsWindowVisible) {
+                toggleStatsWindow();
+            }
             settingsNicknameInput.value = userNickname;
             newAvatarCandidate = userAvatar;
             newAvatarCandidateIsGif = userAvatarIsGif;
