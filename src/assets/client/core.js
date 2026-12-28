@@ -730,6 +730,92 @@
             }] : []
         };
 
+        // Cloudflare TURN credentials are short-lived, so they are fetched
+        // from /api/ice-servers (served by the fronting Worker) instead of
+        // being baked into this file. Only TCP/TLS TURN URLs on ports 3478,
+        // 5349 and 443 are kept: UDP TURN through Cloudflare's relay has
+        // knocked users, especially on mobile, offline.
+        const ICE_SERVERS_REFRESH_MS = 12 * 60 * 60 * 1000;
+        const iceConnectionInfo = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const iceIsCellular = iceConnectionInfo && (iceConnectionInfo.type === 'cellular' || ['2g', '3g', '4g', '5g'].includes(iceConnectionInfo.effectiveType));
+        const iceIsMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        function iceUrlsOf(server) {
+            if (!server || !server.urls) return [];
+            return Array.isArray(server.urls) ? server.urls : [server.urls];
+        }
+
+        function isCloudflareTurnUrl(url) {
+            return typeof url === 'string' && /(^|:)turn\.cloudflare\.com(?::|\?|$)/i.test(url.replace(/^turns?:/, ''));
+        }
+
+        function isAllowedIceUrl(url) {
+            if (typeof url !== 'string') return false;
+            // Keep a non-Cloudflare TURN or STUN URL as configured, including UDP.
+            if (!isCloudflareTurnUrl(url) && !url.includes('stun.cloudflare.com')) return true;
+            if (url.startsWith('stun:')) return url.includes(':3478');
+            const isTcp = url.includes('transport=tcp') || url.startsWith('turns:');
+            if (!isTcp) return false;
+            const baseUrl = url.split('?')[0];
+            const parts = baseUrl.split(':');
+            const port = parseInt(parts[parts.length - 1], 10);
+            if (isNaN(port)) return true;
+            return port === 3478 || port === 5349 || port === 443;
+        }
+
+        function filterIceServers(servers) {
+            return servers.map(server => {
+                const kept = iceUrlsOf(server).filter(isAllowedIceUrl);
+                return Object.assign({}, server, { urls: kept });
+            }).filter(server => server.urls.length > 0);
+        }
+
+        function iceServersIncludeTurn(servers) {
+            return servers.some(server => iceUrlsOf(server).some(url => url.startsWith('turn:') || url.startsWith('turns:')));
+        }
+
+        function applyMobileRelayPolicy() {
+            if (iceServersIncludeTurn(rtcConfig.iceServers) && (iceIsCellular || iceIsMobile)) {
+                rtcConfig.iceTransportPolicy = 'relay';
+                console.log('Mobile/cellular connection with TURN: forcing iceTransportPolicy "relay".');
+            }
+        }
+        applyMobileRelayPolicy();
+
+        let iceServersLoadedAt = 0;
+        let iceServersPromise = null;
+
+        function fetchIceServers() {
+            // A TURN_URL baked in by the server wins, so a non-Cloudflare TURN
+            // server stays in use even when /api/ice-servers returns Cloudflare.
+            if (turnUrl) return Promise.resolve();
+            if (iceServersPromise && Date.now() - iceServersLoadedAt < ICE_SERVERS_REFRESH_MS) {
+                return iceServersPromise;
+            }
+            iceServersPromise = (async () => {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+                    const response = await fetch('/api/ice-servers', { signal: controller.signal, cache: 'no-store' });
+                    clearTimeout(timeoutId);
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data && Array.isArray(data.iceServers) && data.iceServers.length > 0) {
+                            const servers = filterIceServers(data.iceServers);
+                            if (servers.length > 0) {
+                                rtcConfig.iceServers = servers;
+                                iceServersLoadedAt = Date.now();
+                                applyMobileRelayPolicy();
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('Failed to load ICE servers:', e);
+                }
+            })();
+            return iceServersPromise;
+        }
+
         function getReconnectDelay(attempt) {
             const exponentialDelay = Math.min(
                 baseReconnectionDelay * Math.pow(2, attempt),

@@ -1,4 +1,6 @@
-        function connectWs() {
+        async function connectWs() {
+            // Make sure short-lived TURN credentials are loaded before any peer connection is created.
+            await fetchIceServers();
             // Close any existing WebSocket to prevent ghost connections
             wsConnectionId++;
             const thisConnectionId = wsConnectionId;
