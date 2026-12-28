@@ -775,7 +775,15 @@
             const vpWidth = window.visualViewport ? window.visualViewport.width : window.innerWidth;
 
             const top = Math.max(margin, Math.round(rect.bottom + 8));
-            const maxAvailableHeight = Math.max(160, Math.floor(vpHeight - top - margin));
+            // Keep the panel above the bottom control bar instead of letting it
+            // run underneath (and get clipped by) the taskbar.
+            const taskbar = document.querySelector('#appLayout .taskbar');
+            let bottomLimit = vpHeight;
+            if (taskbar) {
+                const tbTop = taskbar.getBoundingClientRect().top;
+                if (tbTop > top && tbTop <= vpHeight) bottomLimit = tbTop;
+            }
+            const maxAvailableHeight = Math.max(160, Math.floor(bottomLimit - top - margin));
 
             const menuWidth = Math.min(320, vpWidth - (margin * 2));
             const pillRight = Math.round(vpWidth - rect.right);

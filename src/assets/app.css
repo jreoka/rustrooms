@@ -2375,3 +2375,445 @@ video.active + .avatar-layer { display: none !important; }
 .room-item.drop-hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .room-user-row[draggable="true"] { cursor: grab; }
 .room-user-row[draggable="true"]:active { cursor: grabbing; }
+
+
+/* ============================================================
+ * Overhaul — refreshed look
+ *
+ * Same identity (neutral surfaces, one indigo/violet accent, square
+ * avatars), with more depth and separation: softly tinted layered
+ * backgrounds, clearer borders, a floating control dock, rounder
+ * call controls, and more polished panels. Appended last so it
+ * re-skins the components above without restructuring them.
+ * ============================================================ */
+
+:root {
+    --md-surface: #0B0C11;
+    --md-surface-container-lowest: #07080B;
+    --md-surface-container-low: #10121A;
+    --md-surface-container: #14161F;
+    --md-surface-container-high: #1A1D28;
+    --md-surface-container-highest: #222634;
+    --md-secondary-container: #1C1F2B;
+    --md-on-secondary-container: #E6E8EF;
+    --md-outline: #343949;
+    --md-outline-variant: #232735;
+    --md-surface-variant: #262A38;
+    --md-on-surface: #EEF0F6;
+    --md-on-surface-variant: #A3A8B8;
+
+    --c-surface: 11 12 17;
+    --c-low: 16 18 26;
+    --c-container: 20 22 31;
+    --c-high: 26 29 40;
+    --c-highest: 34 38 52;
+    --c-outline: 52 57 73;
+    --c-on-surface-variant: 163 168 184;
+    --c-on-surface: 238 240 246;
+
+    --rr-elev-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+    --rr-elev-2: 0 2px 6px rgba(0, 0, 0, 0.35), 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+    --rr-accent-soft: color-mix(in srgb, var(--md-primary) 16%, transparent);
+    --rr-glow: color-mix(in srgb, var(--md-primary) 28%, transparent);
+}
+
+:root[data-theme="light"] {
+    --md-surface: #F3F4F8;
+    --md-surface-container-lowest: #E9EAF1;
+    --md-surface-container-low: #FFFFFF;
+    --md-surface-container: #FFFFFF;
+    --md-surface-container-high: #F1F2F7;
+    --md-surface-container-highest: #E6E8F0;
+    --md-secondary-container: #EEEFF5;
+    --md-on-secondary-container: #23252E;
+    --md-outline: #C3C6D4;
+    --md-outline-variant: #E1E3EC;
+    --md-surface-variant: #E4E6EF;
+    --md-on-surface: #16181F;
+    --md-on-surface-variant: #5B5F6E;
+
+    --c-surface: 243 244 248;
+    --c-low: 255 255 255;
+    --c-container: 255 255 255;
+    --c-high: 241 242 247;
+    --c-highest: 230 232 240;
+    --c-outline: 195 198 212;
+    --c-on-surface-variant: 91 95 110;
+    --c-on-surface: 22 24 31;
+
+    --rr-elev-1: 0 1px 2px rgba(20, 22, 40, 0.06), 0 8px 24px -12px rgba(20, 22, 40, 0.18);
+    --rr-elev-2: 0 2px 6px rgba(20, 22, 40, 0.08), 0 24px 60px -20px rgba(20, 22, 40, 0.28);
+    --rr-accent-soft: color-mix(in srgb, var(--md-primary) 10%, transparent);
+    --rr-glow: color-mix(in srgb, var(--md-primary) 18%, transparent);
+}
+
+/* ---- Keyboard focus for controls that previously had none ---- */
+:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.control-btn:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+[data-activate-on-key]:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+
+/* ============================================================
+ * Welcome / landing
+ * ============================================================ */
+#welcomeOverlay {
+    background:
+        radial-gradient(60% 45% at 50% 38%, var(--rr-glow) 0%, transparent 70%),
+        radial-gradient(40% 35% at 85% 90%, color-mix(in srgb, #7A54E8 14%, transparent) 0%, transparent 70%),
+        var(--bg-primary) !important;
+}
+#welcomeOverlay::before {
+    content: "" !important;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(color-mix(in srgb, var(--md-on-surface) 5%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in srgb, var(--md-on-surface) 5%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%);
+}
+.welcome-logo {
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--md-primary) 30%, var(--md-surface-container-high)), var(--md-surface-container-high));
+    border: 1px solid color-mix(in srgb, var(--md-primary) 40%, var(--md-outline-variant));
+    box-shadow: 0 12px 32px -12px var(--rr-glow), inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
+    margin-bottom: 26px;
+}
+.welcome-logo svg { width: 38px; height: 38px; }
+.hero-title {
+    letter-spacing: -0.04em !important;
+}
+.welcome-features {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.welcome-features li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--md-on-surface-variant);
+    background: color-mix(in srgb, var(--md-surface-container-high) 80%, transparent);
+    border: 1px solid var(--md-outline-variant);
+}
+.welcome-features li svg { color: var(--accent-hover); flex-shrink: 0; }
+#btnStartRoom {
+    border-radius: 14px !important;
+    box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--md-primary) 70%, transparent) !important;
+}
+.recent-call {
+    background: var(--md-surface-container-low);
+    border-color: var(--md-outline-variant);
+    box-shadow: var(--rr-elev-1);
+}
+.recent-call-sub,
+.recent-call-time { color: var(--md-on-surface-variant); opacity: 1; }
+
+/* ============================================================
+ * Panels: setup, settings, invite, dialogs
+ * ============================================================ */
+#configOverlay,
+#settingsOverlay,
+#inviteWelcomeOverlay,
+#cropModal {
+    background:
+        radial-gradient(70% 50% at 50% 0%, var(--rr-glow) 0%, transparent 70%),
+        var(--bg-primary) !important;
+}
+.glass-panel {
+    background: var(--md-surface-container-low);
+    border: 1px solid var(--md-outline-variant);
+    box-shadow: var(--rr-elev-2) !important;
+}
+#configPanel,
+#settingsOverlay > .glass-panel,
+#inviteWelcomeOverlay > .glass-panel {
+    border-radius: 24px;
+}
+.setup-back-btn {
+    border-radius: var(--radius-pill) !important;
+}
+
+input[type="text"],
+input[type="password"],
+select,
+textarea {
+    border-radius: var(--radius-md) !important;
+    background-color: var(--md-surface-container-high) !important;
+    border-color: var(--md-outline-variant) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input[type="text"]:focus,
+input[type="password"]:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--md-primary) !important;
+    box-shadow: 0 0 0 3px var(--rr-accent-soft);
+}
+.label-text {
+    letter-spacing: 0.07em;
+}
+
+.modal-overlay {
+    background: rgba(4, 5, 9, 0.62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+:root[data-theme="light"] .modal-overlay {
+    background: rgba(22, 24, 40, 0.32);
+}
+.modal-content {
+    background: var(--md-surface-container-low) !important;
+    border: 1px solid var(--md-outline) !important;
+    border-radius: var(--radius-xl) !important;
+    box-shadow: var(--rr-elev-2) !important;
+}
+
+.btn-primary {
+    border-radius: var(--radius-md) !important;
+}
+.btn-secondary {
+    border-radius: var(--radius-md) !important;
+    background: var(--md-surface-container-high);
+    border-color: var(--md-outline-variant);
+}
+
+/* Preview */
+#previewVideo { background: #05060A; }
+
+/* ============================================================
+ * In-call: top bar, stage, tiles, dock
+ * ============================================================ */
+.app-topbar {
+    background: color-mix(in srgb, var(--md-surface-container-low) 88%, transparent);
+    border-bottom: 1px solid var(--md-outline-variant);
+}
+#currentChannelName { font-weight: 650; }
+
+.status-pill {
+    border-radius: var(--radius-pill) !important;
+    background: var(--md-surface-container-high);
+    border-color: var(--md-outline-variant);
+}
+#btnCopy {
+    background: var(--rr-accent-soft);
+    border-color: color-mix(in srgb, var(--md-primary) 35%, transparent);
+}
+#btnCopy:hover {
+    background: color-mix(in srgb, var(--md-primary) 26%, transparent);
+    border-color: color-mix(in srgb, var(--md-primary) 55%, transparent);
+}
+#btnCopy.copy-btn-copied {
+    background: var(--success) !important;
+    border-color: var(--success) !important;
+}
+.connection-dot.connected {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent);
+}
+
+#appLayout main {
+    background:
+        radial-gradient(80% 60% at 50% 0%, color-mix(in srgb, var(--md-primary) 7%, transparent) 0%, transparent 70%),
+        var(--bg-primary);
+}
+
+.video-container {
+    background: var(--md-surface-container);
+    border-color: var(--md-outline-variant);
+    border-radius: 18px;
+    box-shadow: var(--rr-elev-1);
+}
+.pip-wrapper {
+    border-radius: 14px;
+    border-color: var(--md-outline);
+    box-shadow: var(--rr-elev-2);
+}
+.name-tag {
+    border-radius: var(--radius-pill) !important;
+}
+
+/* Empty state */
+#emptyState > div:first-child {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--rr-accent-soft) 0%, transparent 72%);
+    border: 1px solid var(--md-outline-variant);
+}
+#emptyState > div:first-child::after {
+    content: "" !important;
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    border: 1px dashed color-mix(in srgb, var(--md-primary) 28%, transparent);
+    pointer-events: none;
+}
+.empty-state-icon {
+    width: 52px !important;
+    height: 52px !important;
+    margin: 0 !important;
+    color: var(--accent-hover);
+    opacity: 0.9;
+}
+#emptyStateTitle { font-size: 1.2rem; color: var(--md-on-surface) !important; }
+#emptyStateSub { opacity: 1 !important; }
+
+/* Floating control dock */
+.taskbar {
+    background: transparent;
+    border-top: none;
+    padding: 0 12px 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.taskbar > div {
+    width: max-content !important;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 8px !important;
+    gap: 8px !important;
+    background: color-mix(in srgb, var(--md-surface-container-low) 92%, transparent);
+    border: 1px solid var(--md-outline-variant);
+    border-radius: 26px;
+    box-shadow: var(--rr-elev-2);
+}
+.taskbar > div > .control-btn {
+    flex: 0 0 50px;
+    width: 50px;
+    height: 50px;
+    max-width: 50px;
+    border-radius: 50% !important;
+    border-color: transparent;
+    background: var(--md-secondary-container);
+}
+.taskbar > div > .w-px {
+    height: 28px;
+    align-self: center;
+    background: var(--md-outline) !important;
+}
+.taskbar .control-btn.active-red {
+    border-radius: 50% !important;
+    box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--md-error) 80%, transparent) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+    .taskbar > div > .control-btn:hover {
+        background: var(--md-surface-container-highest);
+        border-color: var(--md-outline);
+    }
+    .taskbar > div > .control-btn.active-red:hover {
+        background: var(--danger-hover);
+        border-color: var(--danger-hover);
+    }
+}
+@media (max-width: 420px) {
+    .taskbar { padding-left: 8px; padding-right: 8px; }
+    .taskbar > div { padding: 6px !important; gap: 6px !important; border-radius: 22px; }
+    .taskbar > div > .control-btn {
+        flex: 0 1 46px;
+        width: 46px;
+        height: 46px;
+        min-width: 34px;
+    }
+    .taskbar > div > .w-px { margin: 0 2px; }
+}
+
+/* Header icon buttons: round to match the dock */
+.app-topbar .control-btn { border-radius: 50% !important; }
+
+/* ============================================================
+ * Sidebar
+ * ============================================================ */
+#roomSidebar {
+    background: var(--md-surface-container-low);
+    border-right: 1px solid var(--md-outline-variant);
+}
+.room-item {
+    background: var(--md-surface-container);
+    border-radius: 16px;
+}
+.room-item.active {
+    border-color: color-mix(in srgb, var(--md-primary) 70%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--md-primary) 16%, var(--md-surface-container)), color-mix(in srgb, var(--md-primary) 8%, var(--md-surface-container)));
+    box-shadow: inset 3px 0 0 var(--md-primary);
+}
+.user-count {
+    border-radius: var(--radius-pill);
+    padding: 2px 9px;
+}
+#sidebarActions .btn-primary { border-radius: 12px !important; }
+
+@media (max-width: 767px) {
+    /* Full-width drawer on phones so the call controls (invite, leave)
+       no longer peek out beside it. The header close button dismisses it. */
+    #roomSidebar {
+        width: 100vw;
+        left: -100vw;
+        border-right: none;
+    }
+    #roomSidebar.open {
+        transform: translateX(100vw);
+    }
+    .sidebar-overlay { background: rgba(4, 5, 9, 0.6); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+}
+
+/* ============================================================
+ * Menus & stats
+ * ============================================================ */
+.stats-window,
+.user-volume-menu {
+    background: var(--md-surface-container-low);
+    border-color: var(--md-outline);
+    box-shadow: var(--rr-elev-2) !important;
+}
+.stats-header,
+.stats-refresh { background: var(--md-surface-container-low); }
+
+@media (prefers-reduced-motion: reduce) {
+    #welcomeOverlay::before { display: none; }
+}
+
+/* Fix: the base .control-btn rule sets display:inline-flex after Tailwind's
+   .hidden, so a control button marked hidden (e.g. Switch Camera when there
+   is only one camera, on touch devices) still showed up. */
+.control-btn.hidden {
+    display: none !important;
+}
+
+/* Narrow phones: lift the "waiting for others" message so the local
+   preview tile in the lower-right no longer covers its subtitle. */
+@media (max-width: 420px) {
+    #appLayout #emptyState {
+        top: 33%;
+    }
+}
+@media (max-width: 420px) and (max-height: 600px) {
+    #appLayout #emptyState {
+        top: 26%;
+    }
+}

@@ -3,12 +3,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{{PAGE_TITLE}}</title>
     {{META_TAGS}}
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
-    <meta name="theme-color" content="#050506">
+    <meta name="theme-color" content="#0B0C11">
     <script>
         // Before first paint: a saved theme wins; until the user picks one
         // manually, follow the device light/dark setting.
@@ -19,7 +19,7 @@
             }
             document.documentElement.dataset.theme = rrTheme;
             var rrMeta = document.querySelector('meta[name="theme-color"]');
-            if (rrMeta) rrMeta.setAttribute('content', rrTheme === 'light' ? '#F4F4F6' : '#050506');
+            if (rrMeta) rrMeta.setAttribute('content', rrTheme === 'light' ? '#F3F4F8' : '#0B0C11');
         } catch (e) {}
 
         // Set dynamic app height to avoid mobile Chrome/Android PWA standalone
@@ -49,7 +49,7 @@
 
     <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
 
-    <div id="roomSidebar">
+    <div id="roomSidebar" role="dialog" aria-labelledby="sidebarTitle">
         <div class="sidebar-header">
             <div class="flex items-center gap-2 min-w-0">
                 <h2 id="sidebarTitle" class="text-xl font-bold text-white">Channels</h2>
@@ -90,11 +90,11 @@
 
     <div id="userVolumeMenu" class="user-volume-menu"></div>
 
-    <div id="nameModal" class="modal-overlay">
+    <div id="nameModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-content text-center space-y-5">
             <h3 id="modalTitle" class="text-xl font-bold text-white">Name Channel</h3>
             <div class="space-y-4">
-                <input type="text" id="modalInput" placeholder="Enter name..." class="w-full rounded-xl px-4 py-3 text-white transition-all bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] focus:border-[var(--accent)] outline-none" maxlength="32">
+                <input type="text" id="modalInput" aria-label="Name" placeholder="Enter name..." class="w-full rounded-xl px-4 py-3 text-white transition-all bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] focus:border-[var(--accent)] outline-none" maxlength="32">
                 <div class="flex gap-3">
                     <button onclick="closeNameModal()" class="btn-secondary flex-1 py-3 rounded-xl font-medium transition-all">Cancel</button>
                     <button id="modalSubmit" class="btn-primary flex-1 py-3 rounded-xl font-medium transition-all">Confirm</button>
@@ -103,12 +103,12 @@
         </div>
     </div>
 
-    <div id="passwordModal" class="modal-overlay">
+    <div id="passwordModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
         <div class="modal-content text-center space-y-5">
             <h3 id="passwordModalTitle" class="text-xl font-bold text-white break-words">Password Required</h3>
             <p id="passwordModalMessage" class="text-zinc-300 text-sm break-words"></p>
             <div class="space-y-4">
-                <input type="password" id="passwordModalInput" placeholder="Enter password..." class="w-full rounded-xl px-4 py-3 text-white transition-all bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] focus:border-[var(--accent)] outline-none" onkeydown="if(event.key==='Enter') document.getElementById('passwordModalSubmit').click()">
+                <input type="password" id="passwordModalInput" aria-label="Password" placeholder="Enter password..." class="w-full rounded-xl px-4 py-3 text-white transition-all bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] focus:border-[var(--accent)] outline-none" onkeydown="if(event.key==='Enter') document.getElementById('passwordModalSubmit').click()">
                 <div class="flex gap-3">
                     <button onclick="closePasswordModal()" class="btn-secondary flex-1 py-3 rounded-xl font-medium transition-all">Cancel</button>
                     <button id="passwordModalSubmit" class="btn-primary flex-1 py-3 rounded-xl font-medium transition-all">Confirm</button>
@@ -117,7 +117,7 @@
         </div>
     </div>
 
-    <div id="alertModal" class="modal-overlay">
+    <div id="alertModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="alertTitle">
         <div class="modal-content text-center space-y-5">
             <h3 id="alertTitle" class="text-xl font-bold text-white break-words">Alert</h3>
             <p id="alertMessage" class="text-zinc-300 text-sm break-words"></p>
@@ -125,7 +125,7 @@
         </div>
     </div>
 
-    <div id="confirmModal" class="modal-overlay">
+    <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
         <div class="modal-content text-center space-y-5">
             <h3 id="confirmTitle" class="text-xl font-bold text-white break-words">Confirm</h3>
             <p id="confirmMessage" class="text-zinc-300 text-sm break-words"></p>
@@ -136,7 +136,7 @@
         </div>
     </div>
 
-    <div id="kickModal" class="modal-overlay">
+    <div id="kickModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="kickTitle">
         <div class="modal-content text-center space-y-5">
             <h3 id="kickTitle" class="text-xl font-bold text-white break-words">Kick User</h3>
             <p id="kickMessage" class="text-zinc-300 text-sm break-words"></p>
@@ -155,6 +155,11 @@
                 </div>
                 <h1 class="hero-title text-5xl md:text-7xl font-bold tracking-tight" style="color: #ffffff; font-weight: 800; letter-spacing: -0.05em; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Rust Rooms</h1>
                 <p style="color: var(--text-secondary);" class="text-base md:text-lg font-normal opacity-60">Simple, secure, and fast video conferencing.</p>
+                <ul class="welcome-features" aria-label="Highlights">
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>No installs</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Private rooms</li>
+                    <li><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Multiple channels</li>
+                </ul>
             </div>
 
             <div id="startActionContainer" class="relative min-h-[72px] flex justify-center items-center">
@@ -163,8 +168,8 @@
                 </button>
 
                 <div id="passwordInputContainer" class="absolute w-full max-w-xs transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-none flex gap-2">
-                     <input type="password" id="roomPasswordInput" placeholder="Password required" class="flex-1 rounded-xl px-4 py-3 text-white bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] focus:border-[var(--accent)] outline-none transition-all" onkeypress="if(event.key==='Enter') submitPassword()">
-                     <button id="btnSubmitRoomPassword" onclick="submitPassword()" class="btn-primary px-5 py-3 rounded-xl font-medium transition-all flex items-center justify-center">
+                     <input type="password" id="roomPasswordInput" aria-label="Room creation password" placeholder="Password required" class="flex-1 rounded-xl px-4 py-3 text-white bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] focus:border-[var(--accent)] outline-none transition-all" onkeypress="if(event.key==='Enter') submitPassword()">
+                     <button id="btnSubmitRoomPassword" onclick="submitPassword()" aria-label="Submit password" title="Submit password" class="btn-primary px-5 py-3 rounded-xl font-medium transition-all flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                      </button>
                 </div>
@@ -256,8 +261,8 @@
                     <div class="flex flex-col sm:flex-row gap-4">
                         <div class="flex-shrink-0 flex justify-center sm:justify-start">
                             <div class="text-center">
-                                <label class="label-text block mb-2">Avatar</label>
-                                <div onclick="document.getElementById('avatarInput').click()" class="w-20 h-20 rounded-xl cursor-pointer overflow-hidden flex items-center justify-center transition-all group relative mx-auto" style="background: var(--bg-secondary); border: 2px solid var(--border-subtle);">
+                                <label class="label-text block mb-2" for="avatarInput">Avatar</label>
+                                <div onclick="document.getElementById('avatarInput').click()" role="button" tabindex="0" aria-label="Choose an avatar image" data-activate-on-key class="w-20 h-20 rounded-xl cursor-pointer overflow-hidden flex items-center justify-center transition-all group relative mx-auto" style="background: var(--bg-secondary); border: 2px solid var(--border-subtle);">
                                     <img id="avatarPreview" src="" class="hidden w-full h-full object-cover" draggable="false">
                                     <span id="avatarPlaceholder" class="flex" style="color: var(--text-muted);"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
                                     <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold" style="background: rgba(0, 0, 0, 0.7); color: var(--text-primary);">Edit</div>
@@ -272,32 +277,32 @@
                         </div>
 
                         <div class="flex-1">
-                            <label class="label-text block mb-2">Nickname</label>
+                            <label class="label-text block mb-2" for="nicknameInput">Nickname</label>
                             <input type="text" id="nicknameInput" placeholder="Enter your name" class="w-full rounded-lg px-4 py-2.5 text-white transition-all" style="font-size: 0.875rem;" maxlength="32" onkeydown="if(event.key==='Enter'){const b=document.getElementById('btnJoin');if(b&&!b.disabled)b.click();}">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 gap-3">
                         <div>
-                            <label class="label-text block mb-2">Microphone</label>
+                            <label class="label-text block mb-2" for="audioSource">Microphone</label>
                             <select id="audioSource" onchange="startPreview()" class="w-full rounded-lg px-3 py-2.5 text-sm text-white transition-all">
                                 <option value="">Default</option>
                             </select>
                             <div class="mic-meter"><div id="setupMicBar" class="mic-bar"></div></div>
                         </div>
                         <div>
-                            <label class="label-text block mb-2">Speaker</label>
+                            <label class="label-text block mb-2" for="audioOutputSource">Speaker</label>
                             <div class="flex gap-2">
                                 <select id="audioOutputSource" onchange="changeAudioOutput(this.value)" class="flex-1 min-w-0 rounded-lg px-3 py-2.5 text-sm text-white transition-all">
                                     <option value="default">Default</option>
                                 </select>
-                                <button onclick="testSpeaker('audioOutputSource')" class="btn-icon-test p-2.5 rounded-lg transition-all" title="Test Speaker">
+                                <button onclick="testSpeaker('audioOutputSource')" class="btn-icon-test p-2.5 rounded-lg transition-all" title="Test Speaker" aria-label="Test speaker">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
                                 </button>
                             </div>
                         </div>
                         <div>
-                            <label class="label-text block mb-2">Camera</label>
+                            <label class="label-text block mb-2" for="videoSource">Camera</label>
                             <select id="videoSource" onchange="startPreview()" class="w-full rounded-lg px-3 py-2.5 text-sm text-white transition-all">
                                 <option value="">Default</option>
                             </select>
@@ -343,7 +348,7 @@
 
     <div id="modToast" class="mod-toast" style="display: none;"></div>
 
-    <div id="settingsOverlay" class="fixed inset-0 z-[200] flex items-center justify-center p-4 hidden" style="background: var(--bg-primary);" onclick="if(event.target === this) closeSettings()">
+    <div id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" class="fixed inset-0 z-[200] flex items-center justify-center p-4 hidden" style="background: var(--bg-primary);" onclick="if(event.target === this) closeSettings()">
         <div class="glass-panel p-8 md:p-10 rounded-2xl max-w-5xl w-full max-h-[95vh] overflow-y-auto relative z-10">
              <button onclick="closeSettings()" class="absolute top-6 right-6 transition-all p-2 rounded-lg hover:bg-white/10" style="color: var(--text-muted);" title="Close" aria-label="Close Settings">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -358,9 +363,9 @@
 
                 <div class="lg:w-1/2 space-y-4">
                     <div class="flex flex-col items-center gap-5 p-6 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] shadow-md">
-                        <label class="label-text">Avatar</label>
+                        <label class="label-text" for="settingsAvatarInput">Avatar</label>
                         <div class="flex flex-col items-center gap-4">
-                            <div onclick="document.getElementById('settingsAvatarInput').click()" class="w-32 h-32 rounded-xl cursor-pointer overflow-hidden flex items-center justify-center transition-all relative bg-[var(--bg-tertiary)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent)] group shadow-lg">
+                            <div onclick="document.getElementById('settingsAvatarInput').click()" role="button" tabindex="0" aria-label="Change your avatar image" data-activate-on-key class="w-32 h-32 rounded-xl cursor-pointer overflow-hidden flex items-center justify-center transition-all relative bg-[var(--bg-tertiary)] border-2 border-[var(--border-subtle)] hover:border-[var(--accent)] group shadow-lg">
                                 <img id="settingsAvatarPreview" src="" class="hidden w-full h-full object-cover" draggable="false">
                                 <span id="settingsAvatarPlaceholder" class="flex" style="color: var(--text-muted);"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="56" height="56"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
                                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-sm font-semibold bg-black/80" style="color: var(--text-primary);">Change</div>
@@ -374,7 +379,7 @@
                         </div>
                     </div>
                     <div>
-                        <label class="label-text block mb-2">Nickname</label>
+                        <label class="label-text block mb-2" for="settingsNicknameInput">Nickname</label>
                         <input type="text" id="settingsNicknameInput" placeholder="Enter your name" class="w-full rounded-lg px-4 py-3 text-white transition-all" style="font-size: 0.875rem;" maxlength="32" oninput="handleSettingsNicknameInput()">
                     </div>
                 </div>
@@ -382,23 +387,23 @@
                 <div class="lg:w-1/2 space-y-4">
                     <div class="grid grid-cols-1 gap-4">
                          <div>
-                            <label class="label-text block mb-2">Microphone</label>
+                            <label class="label-text block mb-2" for="settingsAudioSource">Microphone</label>
                             <select id="settingsAudioSource" onchange="handleSettingsMicChange(this.value)" class="w-full rounded-lg px-3 py-2.5 text-sm text-white transition-all">
                             </select>
                             <div class="mic-meter"><div id="settingsMicBar" class="mic-bar"></div></div>
                         </div>
                          <div>
-                            <label class="label-text block mb-2">Speaker</label>
+                            <label class="label-text block mb-2" for="settingsAudioOutputSource">Speaker</label>
                             <div class="flex gap-2">
                                 <select id="settingsAudioOutputSource" onchange="changeAudioOutput(this.value)" class="flex-1 min-w-0 rounded-lg px-3 py-2.5 text-sm text-white transition-all">
                                 </select>
-                                <button onclick="testSpeaker('settingsAudioOutputSource')" class="btn-icon-test p-2.5 rounded-lg transition-all" title="Test Speaker">
+                                <button onclick="testSpeaker('settingsAudioOutputSource')" class="btn-icon-test p-2.5 rounded-lg transition-all" title="Test Speaker" aria-label="Test speaker">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
                                 </button>
                             </div>
                         </div>
                         <div>
-                            <label class="label-text block mb-2">Camera</label>
+                            <label class="label-text block mb-2" for="settingsVideoSource">Camera</label>
                             <select id="settingsVideoSource" onchange="handleSettingsCamChange(this.value)" class="w-full rounded-lg px-3 py-2.5 text-sm text-white transition-all">
                             </select>
                         </div>
@@ -453,7 +458,7 @@
 
             <div class="flex items-center justify-end gap-2 md:gap-3 flex-shrink-0">
                 <div class="status-pill-wrapper" id="statusPillWrapper">
-                    <div class="status-pill px-3 md:px-4 py-1.5 md:py-2 rounded-full flex items-center justify-center gap-2 md:gap-2.5 flex-shrink-0 h-8 md:h-10" onclick="toggleStatsWindow()">
+                    <div class="status-pill px-3 md:px-4 py-1.5 md:py-2 rounded-full flex items-center justify-center gap-2 md:gap-2.5 flex-shrink-0 h-8 md:h-10" onclick="toggleStatsWindow()" role="button" tabindex="0" aria-label="Connection status, show connection stats" data-activate-on-key>
                         <div id="connectionDot" class="connection-dot"></div>
                         <span id="statusText" class="text-xs md:text-sm font-medium hidden sm:inline-block" style="color: var(--text-primary);">Waiting...</span>
                         <button id="btnReconnect" onclick="event.stopPropagation(); retryConnection()" class="hidden ml-1 p-1 rounded-lg transition-all hover:bg-white/10" style="color: var(--text-muted);" title="Retry Connection">
@@ -470,7 +475,7 @@
                     </div>
                 </div>
 
-                <div id="btnCopy" class="status-pill px-3 md:px-4 py-1.5 md:py-2 rounded-full cursor-pointer transition-all flex items-center justify-center gap-2 hover:border-opacity-30 flex-shrink-0 h-8 md:h-10" onclick="copyLink()" title="Invite Link" role="button" aria-label="Copy invite link">
+                <div id="btnCopy" tabindex="0" data-activate-on-key class="status-pill px-3 md:px-4 py-1.5 md:py-2 rounded-full cursor-pointer transition-all flex items-center justify-center gap-2 hover:border-opacity-30 flex-shrink-0 h-8 md:h-10" onclick="copyLink()" title="Invite Link" role="button" aria-label="Copy invite link">
                     <span class="text-xs md:text-sm font-medium hidden md:inline-block" style="color: var(--text-primary);">Invite</span>
                     <svg id="iconCopy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                 </div>
@@ -547,6 +552,17 @@
         }
     </script>
     <script src="/assets/app.js"></script>
+    <script>
+        // Enter / Space activates click-only elements (divs used as buttons).
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            var el = e.target;
+            if (el && el.matches && el.matches('[data-activate-on-key]')) {
+                e.preventDefault();
+                el.click();
+            }
+        });
+    </script>
 
     <div id="cropModal" class="fixed inset-0 z-[250] flex items-center justify-center p-4 hidden" style="background: var(--bg-primary);">
         <div class="glass-panel p-6 md:p-8 rounded-2xl w-full max-w-md max-h-[95vh] flex flex-col items-center relative z-10">
@@ -559,13 +575,13 @@
         </div>
     </div>
 
-    <div id="statsWindow" class="stats-window" onclick="event.stopPropagation()">
+    <div id="statsWindow" class="stats-window" role="dialog" aria-label="Connection stats" onclick="event.stopPropagation()">
         <div class="stats-header">
             <div class="stats-title">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                 Connection Stats
             </div>
-            <div class="stats-close" onclick="toggleStatsWindow()">
+            <div class="stats-close" onclick="toggleStatsWindow()" role="button" tabindex="0" aria-label="Close connection stats" data-activate-on-key>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </div>
         </div>
