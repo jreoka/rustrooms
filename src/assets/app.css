@@ -2817,3 +2817,191 @@ textarea:focus {
         top: 26%;
     }
 }
+
+/* ============================================================
+ * Flat & minimal pass
+ *
+ * Walks the refreshed look back toward flat surfaces: no decorative
+ * gradients, glows, drop shadows, grid backdrops or blur. Separation
+ * comes from flat fills and simple 1px borders. Layout and bug fixes
+ * from the overhaul are untouched.
+ * ============================================================ */
+
+/* Primary buttons: solid indigo instead of the animated gradient. */
+.btn-primary,
+.btn-primary:hover,
+.participant-count,
+.switch input:checked + .slider {
+    background-image: none;
+    animation: none;
+}
+.btn-primary { background-color: var(--md-primary); }
+
+/* Landing page: plain background, no glow or grid. */
+#welcomeOverlay {
+    background: var(--bg-primary) !important;
+}
+#welcomeOverlay::before {
+    content: none !important;
+}
+.welcome-logo {
+    background: var(--md-surface-container-high);
+    border: 1px solid var(--md-outline-variant);
+    box-shadow: none;
+}
+#btnStartRoom {
+    box-shadow: none !important;
+}
+.recent-call {
+    box-shadow: none;
+}
+
+/* Setup / settings / invite overlays: plain background. */
+#configOverlay,
+#settingsOverlay,
+#inviteWelcomeOverlay,
+#cropModal {
+    background: var(--bg-primary) !important;
+}
+.glass-panel {
+    box-shadow: none !important;
+}
+
+/* Dialogs: dim backdrop without blur, flat panel. */
+.modal-overlay {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+.modal-content {
+    box-shadow: none !important;
+}
+
+/* In-call stage: plain surface. */
+#appLayout main {
+    background: var(--bg-primary);
+}
+.video-container,
+.pip-wrapper {
+    box-shadow: none;
+}
+.connection-dot.connected {
+    box-shadow: none;
+}
+#emptyState > div:first-child {
+    background: var(--md-surface-container-low);
+}
+
+/* Control dock: flat fill with a simple border. */
+.taskbar > div {
+    background: var(--md-surface-container-low);
+    box-shadow: none;
+}
+.taskbar .control-btn.active-red {
+    box-shadow: none !important;
+}
+
+/* Sidebar: flat active channel. */
+.room-item.active {
+    background: color-mix(in srgb, var(--md-primary) 12%, var(--md-surface-container));
+}
+@media (max-width: 767px) {
+    .sidebar-overlay {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+/* Menus, stats, drag ghost, toasts: no drop shadows. */
+.stats-window,
+.user-volume-menu {
+    box-shadow: none !important;
+    border-color: var(--md-outline);
+}
+.user-volume-menu,
+#touchDragGhost,
+.mod-toast,
+.setup-back-btn {
+    box-shadow: none !important;
+}
+
+/* ============================================================
+ * Restore the original, larger in-call control buttons
+ *
+ * Back to the pre-overhaul bottom bar: full-width bar with a
+ * hairline top border, and 52px rounded-square buttons (fluid on
+ * narrow screens, capped at 52px). Header buttons go back to
+ * rounded squares too. Kept flat: no shadows or gradients.
+ * ============================================================ */
+.taskbar {
+    background: var(--md-surface-container-low);
+    border-top: 1px solid var(--md-outline-variant);
+    padding: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.taskbar > div {
+    width: 100% !important;
+    max-width: none;
+    margin: 0;
+    padding: 10px 16px !important;
+    gap: 8px !important;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+.taskbar > div > .control-btn {
+    flex: 1 1 44px;
+    width: auto;
+    height: auto;
+    min-width: 32px;
+    max-width: 52px;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-lg) !important;
+    border-color: var(--md-outline-variant);
+}
+.taskbar > div > .w-px {
+    height: auto;
+    align-self: stretch;
+    background: var(--md-outline-variant) !important;
+}
+.taskbar .control-btn.active-red {
+    border-radius: var(--radius-lg) !important;
+    border-color: var(--md-error);
+}
+@media (hover: hover) and (pointer: fine) {
+    .taskbar > div > .control-btn:hover {
+        background: color-mix(in srgb, var(--md-secondary-container) 82%, white);
+        border-color: color-mix(in srgb, var(--md-secondary-container) 82%, white);
+    }
+    .taskbar > div > .control-btn.active-red:hover {
+        background: var(--md-error-container);
+        border-color: var(--md-error-container);
+    }
+}
+@media (max-width: 420px) {
+    .taskbar { padding-left: 0; padding-right: 0; }
+    .taskbar > div { padding: 10px 10px !important; gap: 5px !important; border-radius: 0; }
+    .taskbar > div > .control-btn {
+        flex: 1 1 42px;
+        width: auto;
+        height: auto;
+        min-width: 30px;
+        max-width: 52px;
+    }
+    .taskbar > div > .w-px { margin: 0 4px; }
+}
+.app-topbar .control-btn { border-radius: var(--radius-lg) !important; }
+
+/* Leave button: the dock rule's background outranked .control-btn.active-red,
+   so it lost its red fill. Restore the solid red. */
+.taskbar > div > .control-btn.active-red {
+    background: var(--md-error);
+    border-color: var(--md-error);
+    color: var(--md-on-error);
+}
+@media (hover: hover) and (pointer: fine) {
+    .taskbar > div > .control-btn.active-red:hover {
+        background: var(--danger-hover);
+        border-color: var(--danger-hover);
+    }
+}
